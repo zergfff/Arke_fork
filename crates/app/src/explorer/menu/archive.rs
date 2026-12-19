@@ -197,6 +197,13 @@ impl Explorer {
         let (job, ops) =
             crate::op_center::OpCenter::begin(cx, "op.extract", Some((name.clone(), 1)));
         let claim = folder.as_ref().map(|f| (parent.clone(), f.to_lowercase()));
+        // Win11 skin: the user's own 7-Zip / WinRAR when the setting asks for it.
+        let tool = crate::archive_external::for_tool(
+            crate::settings::SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .archive_tool,
+        );
         self.queue_archive_job(
             ExtractJob {
                 name,
@@ -222,19 +229,38 @@ impl Explorer {
                 let made = folder
                     .as_ref()
                     .and_then(|_| extract_undo::new_folder(&dest));
-                let result = archive::extract(
-                    &archive_path,
-                    &dest,
-                    kind,
-                    &ExtractOptions {
-                        cancel: &ops.cancel,
-                        progress,
-                        decode_legacy: &decode,
-                        local_time: &local_time,
-                        password: password.as_deref(),
-                        workers: archive_workers(shell, &archive_path, &parent),
-                    },
-                );
+                let result = if let Some(tool) = &tool {
+                    crate::archive_external::extract(
+                        tool,
+                        &archive_path,
+                        &dest,
+                        password.as_deref(),
+                        &ops.cancel,
+                    )
+                    .map_or_else(
+                        |m| {
+                            Err(archive::ArchiveError::ReadSource {
+                                path: archive_path.clone(),
+                                source: std::io::Error::other(m),
+                            })
+                        },
+                        |()| Ok(ExtractSummary::default()),
+                    )
+                } else {
+                    archive::extract(
+                        &archive_path,
+                        &dest,
+                        kind,
+                        &ExtractOptions {
+                            cancel: &ops.cancel,
+                            progress,
+                            decode_legacy: &decode,
+                            local_time: &local_time,
+                            password: password.as_deref(),
+                            workers: archive_workers(shell, &archive_path, &parent),
+                        },
+                    )
+                };
                 drop(password);
                 // An archive that is one folder doesn't get a second one around it (#450): its
                 // contents go straight into the new folder. Several items stay as they are.
@@ -282,6 +308,12 @@ impl Explorer {
         let (job, ops) =
             crate::op_center::OpCenter::begin(cx, "op.compress", Some((first_name, sources.len())));
         let claim = Some((parent.clone(), name.to_lowercase()));
+        let tool = crate::archive_external::for_tool(
+            crate::settings::SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .archive_tool,
+        );
         self.queue_archive_job(
             ExtractJob {
                 name: name.clone(),
@@ -308,15 +340,32 @@ impl Explorer {
                 };
                 let copies = shell.staged_copies(&sources, ops);
                 let result = match &copies {
-                    Ok(copies) => archive::compress(
-                        &copies.paths,
-                        &dest,
-                        &archive::CompressOptions {
-                            cancel: &ops.cancel,
-                            progress,
-                            local_time: &local_time,
-                        },
-                    ),
+                    Ok(copies) => match &tool {
+                        Some(tool) => crate::archive_external::compress(
+                            tool,
+                            &copies.paths,
+                            &dest,
+                            &ops.cancel,
+                        )
+                        .map_or_else(
+                            |m| {
+                                Err(archive::ArchiveError::ReadSource {
+                                    path: dest.clone(),
+                                    source: std::io::Error::other(m),
+                                })
+                            },
+                            |()| Ok(archive::CompressSummary::default()),
+                        ),
+                        None => archive::compress(
+                            &copies.paths,
+                            &dest,
+                            &archive::CompressOptions {
+                                cancel: &ops.cancel,
+                                progress,
+                                local_time: &local_time,
+                            },
+                        ),
+                    },
                     Err(error) if error.is_cancelled() => Ok(archive::CompressSummary {
                         cancelled: true,
                         ..archive::CompressSummary::default()

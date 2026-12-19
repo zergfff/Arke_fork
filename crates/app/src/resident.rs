@@ -22,11 +22,24 @@ use crate::workspace::Workspace;
 
 static RESIDENT: AtomicBool = AtomicBool::new(false);
 
+/// How long the caches stay warm after the last window closed (see [`watch`]).
+const WARM_FOR: std::time::Duration = std::time::Duration::from_secs(30);
+
 /// Enters background mode when the last window closes, and leaves it when one opens.
 pub(crate) fn watch(cx: &mut App) {
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
-            enter(cx);
+            // Keep icons and thumbnails warm for a few seconds: a window opened again right away
+            // is drawn without decoding them again. Idle longer, the caches are freed as before.
+            cx.spawn(async move |cx| {
+                cx.background_executor().timer(WARM_FOR).await;
+                cx.update(|cx| {
+                    if cx.windows().is_empty() {
+                        enter(cx);
+                    }
+                });
+            })
+            .detach();
             // An update downloaded in the background goes in a minute later unless a window
             // opens again: the next window is the new version (never while a file operation runs).
             crate::update_quiet::last_window_closed(cx);

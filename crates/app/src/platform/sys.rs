@@ -369,7 +369,7 @@ pub(crate) use super::port::sys::{
 pub(crate) use super::windows::process::{
     Crash, allow_foreground, as_background_helper, attach_parent_console, cap_working_set,
     end_with_arke, has_visible_window, keep_stdio_private, lift_working_set_cap, memory_use,
-    on_crash, process_running, set_background_priority, set_memory_priority_low,
+    on_crash, process_running, set_background_priority, set_launch_priority, set_memory_priority_low,
     set_thread_background_priority, trim_working_set, wait_for_process, without_any_console,
     without_console,
 };

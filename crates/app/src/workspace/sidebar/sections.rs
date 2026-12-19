@@ -101,7 +101,7 @@ impl Sidebar {
                     .min_w_0()
                     .flex()
                     .items_center()
-                    .child(section_label(id, section_icon(section), title))
+                    .child(section_label(id, section_icon(section, id), title))
                     .child(
                         div()
                             .h(theme::h_row_side())
@@ -166,8 +166,8 @@ impl Sidebar {
 /// Section heading: its icon, then its title, a row as tall as the sidebar's rows in every
 /// density. `id` names the icon's debug selector (`{id}-icon`).
 pub(super) fn section_label(
-    id: &'static str,
-    icon: Icon,
+    _id: &'static str,
+    icon: AnyElement,
     text: impl Into<SharedString>,
 ) -> impl IntoElement {
     let text: SharedString = text.into();
@@ -185,14 +185,7 @@ pub(super) fn section_label(
         .text_size(theme::fs_14())
         .font_weight(theme::FW_STRONG)
         .text_color(theme::text())
-        .child(
-            svg()
-                .debug_selector(move || format!("{id}-icon"))
-                .path(icon.path())
-                .flex_none()
-                .size(theme::icon())
-                .text_color(theme::text_muted()),
-        )
+        .child(icon)
         .child(text)
 }
 
@@ -227,16 +220,31 @@ pub(super) fn section_id(section: SidebarSection) -> (&'static str, SharedString
     (id, title.into_owned().into())
 }
 
-/// The icon before a section's title: a pin for what was pinned, a drive for This PC, a globe
-/// for the network.
-const fn section_icon(section: SidebarSection) -> Icon {
+/// A section heading's glyph icon, muted, noted as `{id}-icon` for the tests.
+pub(super) fn section_glyph(id: &'static str, icon: Icon) -> AnyElement {
+    svg()
+        .debug_selector(move || format!("{id}-icon"))
+        .path(icon.path())
+        .flex_none()
+        .size(theme::icon())
+        .text_color(theme::text_muted())
+        .into_any_element()
+}
+
+/// The icon before a section's title: Win11's own shell icons for This PC, the network and the
+/// bin; a pin for what was pinned; a glyph for the rest.
+fn section_icon(section: SidebarSection, id: &'static str) -> AnyElement {
+    use arke_ui::file_art_shell::PlaceArt;
+    let glyph = |icon: Icon| section_glyph(id, icon);
     match section {
-        SidebarSection::Home => Icon::KfHome,
-        SidebarSection::Favorites => Icon::Pin,
-        SidebarSection::ThisPc => Icon::Drive,
-        SidebarSection::Network => Icon::Globe,
-        SidebarSection::Shelf => Icon::Shelf,
-        SidebarSection::RecycleBin => Icon::Trash,
+        SidebarSection::ThisPc => crate::file_icons::place_icon(PlaceArt::ThisPc, theme::icon()),
+        SidebarSection::Network => crate::file_icons::place_icon(PlaceArt::Network, theme::icon()),
+        SidebarSection::RecycleBin => {
+            crate::file_icons::place_icon(PlaceArt::RecycleBin, theme::icon())
+        }
+        SidebarSection::Home => crate::file_icons::place_icon(PlaceArt::Home, theme::icon()),
+        SidebarSection::Favorites => glyph(Icon::Pin),
+        SidebarSection::Shelf => glyph(Icon::Shelf),
     }
 }
 

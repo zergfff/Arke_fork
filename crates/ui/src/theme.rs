@@ -199,7 +199,7 @@ scaled!(fs_13, 13.);
 // (WinUI's body size).
 scaled!(fs_14, 14.);
 // A dialog's title and a page's section headings, semibold.
-scaled!(fs_15, 15.);
+scaled!(fs_15, 14.);
 // A window's or a hero's title (Properties, About), semibold.
 scaled!(fs_20, 20.);
 // Page titles (Home, Settings), semibold.
@@ -376,7 +376,7 @@ pub fn row_wash_inset() -> Pixels {
 /// Corner radius of a list row's highlight. A compact row's highlight (19 px) takes a smaller one
 /// so its sides keep some straight edge, as a standard row's do.
 pub fn r_row() -> Pixels {
-    by_room(6., 8., 8.)
+    by_room(4., 4., 4.)
 }
 
 // --- The photo wall (#289) ---
@@ -539,9 +539,9 @@ scaled!(icon_sm, 12.);
 // Controls up to 24 px (subtle buttons, small icon buttons, chips), badges, keycaps, thumbnails.
 scaled!(r_4, 4.);
 // Controls from 26 to 32 px (buttons, text boxes), rows, menu rows, cards.
-scaled!(r_8, 8.);
+scaled!(r_8, 4.);
 // Floating surfaces: menus, dropdown lists, flyouts, dialogs, toasts.
-scaled!(r_12, 12.);
+scaled!(r_12, 8.);
 /// Pills, progress bars.
 pub const R_FULL: Pixels = px(999.);
 /// Line height (relative to the font size) for text in a box shorter than the default line
@@ -721,7 +721,7 @@ pub(crate) const LIGHT: Palette = Palette {
     ink: hex(0x1b1b1b),
     // A clean orange (Tailwind orange-700) rather than the old brick #b9491f, which read brown
     // next to the gray frame.
-    signal: hex(0xc2410c),
+    signal: hex(0x005fb8),
     danger: hex(0xc4314b),
     danger_surface: hex(0xfde7e9),
     synced: hex(0x107c10),
@@ -755,7 +755,7 @@ pub(crate) const DARK: Palette = Palette {
     overlay: hex(0x222326),
     ink: hex(0xcdd0d5),
     // Tailwind orange-400: saturated orange, not salmon.
-    signal: hex(0xfb923c),
+    signal: hex(0x60cdff),
     danger: hex(0xf07a8c),
     danger_surface: hex(0x331e20),
     synced: hex(0x6ccb5f),
@@ -783,14 +783,14 @@ pub(crate) const DARK: Palette = Palette {
 /// Dark, gray: the dark theme of Arke 0.4 and earlier, a softer gray with white text, kept for
 /// those who prefer it. Contrast on surface/ground: muted 7.6/8.1, subtle 4.8/5.0, signal 6.6/7.5.
 pub(crate) const GRAY: Palette = Palette {
-    ground: hex(0x1c1c1c),
-    surface: hex(0x272727),
-    // Floating layers sit clearly above the paper (#272727); at #2c2c2c menus melted into it.
-    overlay: hex(0x353535),
-    ink: hex(0xf3f3f3),
+    // Win11 dark File Explorer: #202020 chrome, #191919 content, white text.
+    ground: hex(0x202020),
+    surface: hex(0x191919),
+    overlay: hex(0x2c2c2c),
+    ink: hex(0xffffff),
     danger_surface: hex(0x442726),
-    a_muted: 0.70,
-    a_subtle: 0.52,
+    a_muted: 0.786,
+    a_subtle: 0.544,
     a_disabled: 0.32,
     a_line: 0.09,
     a_line_strong: 0.20,
@@ -819,7 +819,7 @@ const BLACK_SHADE: DarkShade = DarkShade {
     selection: 0.11,
 };
 const GRAY_SHADE: DarkShade = DarkShade {
-    mica_paper: 0x003a_3a3a,
+    mica_paper: 0x0019_1919,
     frame_over_mica: 0.35,
     selection: 0.13,
 };
@@ -924,7 +924,7 @@ pub fn set_accent(color: Option<u32>) -> bool {
 }
 
 /// Default accent (Arke orange) as it appears in the light theme, for the settings swatches and hex input.
-pub const ARKE_ACCENT: u32 = 0x00c2_410c;
+pub const ARKE_ACCENT: u32 = 0x0000_5fb8;
 
 /// Signal color actually used for `color` in the current theme. Swatches use it so they match the result.
 pub fn accent_preview(color: u32) -> Rgba {

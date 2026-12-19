@@ -346,7 +346,9 @@ fn open(
             hand_to_explorer(name, id);
             return;
         }
-        Route::Arke(Target::Home) => (None, None),
+        // The Home page itself (This PC, Home, Quick access): not bare "no folder", which would
+        // reopen the last folder the window showed (YOGA) instead of the page.
+        Route::Arke(Target::Home) => (None, Some(Page::Home)),
         Route::Arke(Target::RecycleBin) => (None, Some(Page::RecycleBin)),
         // A drive Arke handed to File Explorer (a blank disc it burns, #470) stays there.
         Route::Arke(Target::Folder(path))

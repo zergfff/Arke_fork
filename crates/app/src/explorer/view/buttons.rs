@@ -167,27 +167,30 @@ pub(in crate::explorer) fn caption_group(window: &Window) -> gpui::Div {
                 _ => window.remove_window(),
             })
             .group(id)
-            .size(theme::h_ctl())
+            // Caption buttons, slightly smaller than Win11's 46 x 32 so they sit well in the
+            // 48 px title row.
+            .w(theme::scaled_px(42.))
+            .h(theme::scaled_px(28.))
             .flex()
             .flex_none()
             .items_center()
             .justify_center()
-            .rounded(theme::r_8())
             .caption_area(area)
             .when(!close, |d| d.hover(|s| s.bg(theme::wash_strong())))
-            .when(close, |d| d.hover(|s| s.bg(theme::danger())))
+            // Win11's own close red (#C42B1C) in both themes, with a white glyph.
+            .when(close, |d| d.hover(|s| s.bg(gpui::rgb(0xc42b1c))))
             .child(crate::caption::edge_hit(area, close, gap))
             .child(
                 svg()
                     .path(icon.path())
-                    .size(theme::icon())
+                    .size(theme::scaled_px(11.))
                     .text_color(if close && crate::caption::close_edge_hovered() {
-                        theme::on_signal()
+                        gpui::rgba(0xffff_ffff)
                     } else {
                         theme::text_muted()
                     })
                     .when(close, |d| {
-                        d.group_hover(id, |s| s.text_color(theme::on_signal()))
+                        d.group_hover(id, |s| s.text_color(gpui::rgba(0xffff_ffff)))
                     }),
             )
     };
@@ -195,7 +198,7 @@ pub(in crate::explorer) fn caption_group(window: &Window) -> gpui::Div {
         .flex()
         .flex_none()
         .items_center()
-        .gap(gap)
+        .gap(theme::scaled_px(0.))
         .child(button(
             "win-min",
             Icon::WinMin,

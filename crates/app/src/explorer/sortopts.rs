@@ -755,6 +755,17 @@ impl Explorer {
                         theme::text_subtle()
                     }),
             )
+            // Win11 skin: the label beside the icon.
+            .child(
+                div()
+                    .text_size(theme::fs_14())
+                    .text_color(if open {
+                        theme::text()
+                    } else {
+                        theme::text_subtle()
+                    })
+                    .child(t!("view.sort")),
+            )
             .child(arrow)
             // Opens on press, like a menu; the scrim closes it again.
             .on_mouse_down(

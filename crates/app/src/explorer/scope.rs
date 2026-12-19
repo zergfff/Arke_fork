@@ -992,21 +992,12 @@ impl Explorer {
         };
         match (self.scope(), name) {
             // Ctrl+F, or what the user gave "Find in this folder" instead.
+            // Win11 skin: plain wording, no shortcut hint in the placeholder.
             (Scope::Here, None) => {
-                return crate::commands::with_key_in(
-                    t!("filter.placeholder", locale = locale),
-                    "focus_filter",
-                    locale,
-                    cx,
-                );
+                return t!("filter.placeholder", locale = locale).into_owned();
             }
             (Scope::Here, Some(folder)) => {
-                return crate::commands::with_key_in(
-                    t!("filter.placeholder_in", folder = folder, locale = locale),
-                    "focus_filter",
-                    locale,
-                    cx,
-                );
+                return t!("filter.placeholder_in", folder = folder, locale = locale).into_owned();
             }
             (Scope::Subfolders, None) => t!("filter.search_placeholder", locale = locale),
             (Scope::Subfolders, Some(name)) => {

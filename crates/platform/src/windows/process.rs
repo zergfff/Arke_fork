@@ -188,6 +188,26 @@ pub fn set_background_priority(background: bool) {
     }
 }
 
+/// Launch burst: above-normal priority while the first window is built, back to normal after.
+/// The scheduler then favours the launch (and the CPU's boost follows the load); Windows has no
+/// per-process way to pin the boost clock, that stays with the power mode.
+pub fn set_launch_priority(high: bool) {
+    use windows::Win32::System::Threading::{
+        ABOVE_NORMAL_PRIORITY_CLASS, GetCurrentProcess, NORMAL_PRIORITY_CLASS, SetPriorityClass,
+    };
+    let class = if high {
+        ABOVE_NORMAL_PRIORITY_CLASS
+    } else {
+        NORMAL_PRIORITY_CLASS
+    };
+    // SAFETY: GetCurrentProcess returns a pseudo handle that needs no closing.
+    let process = unsafe { GetCurrentProcess() };
+    // SAFETY: `process` is this process's pseudo handle, valid for SetPriorityClass.
+    if let Err(err) = unsafe { SetPriorityClass(process, class) } {
+        log::debug!("could not set priority class: {err}");
+    }
+}
+
 /// Memory priority low (or normal) for the whole process: under memory pressure Windows takes
 /// low-priority pages first. Costs nothing while memory is plentiful.
 pub fn set_memory_priority_low(low: bool) {

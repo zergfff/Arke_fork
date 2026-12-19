@@ -249,6 +249,18 @@ pub(crate) enum TabStripPlace {
     TitleBar,
 }
 
+/// Which program compresses and extracts: Arke's own, or a 7-Zip / WinRAR installed.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum ArchiveTool {
+    #[default]
+    Builtin,
+    #[serde(rename = "seven_zip")]
+    SevenZip,
+    #[serde(rename = "winrar")]
+    WinRar,
+}
+
 /// What Ctrl+T and the New tab buttons do (#90).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1159,6 +1171,9 @@ pub(crate) struct Settings {
     /// With `open_folders_in_arke`, Win+E and File Explorer started from the taskbar or Start
     /// (the same verb) open Arke too. Off: File Explorer started on purpose stays File Explorer.
     pub(crate) win_e_opens_arke: bool,
+    /// Which program compresses and extracts: Arke's own (`builtin`), or the 7-Zip / WinRAR
+    /// installed on the machine (`seven_zip`, `winrar`).
+    pub(crate) archive_tool: ArchiveTool,
     /// One window: folders from other programs (#11), Win+E and Arke started again open as a tab
     /// in the window used last instead of a window of their own. "Open in new window" still opens
     /// one. Before 0.7 `open_external_in_tab` (see [`Settings::migrate_single_window`]).
@@ -1457,6 +1472,7 @@ impl Default for Settings {
             keep_running: true,
             open_folders_in_arke: false,
             win_e_opens_arke: false,
+            archive_tool: ArchiveTool::default(),
             single_window: true,
             nav_scope: NavScope::AcrossTabs,
             swipe_nav: true,
@@ -1515,7 +1531,7 @@ impl Default for Settings {
             shortcuts: std::collections::BTreeMap::new(),
             recent_commands: Vec::new(),
             update_channel_choice: None,
-            update_auto: true,
+            update_auto: false,
             update_checked: None,
             update_dismissed: None,
             update_route: String::new(),

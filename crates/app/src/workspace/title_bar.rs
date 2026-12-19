@@ -190,7 +190,7 @@ impl Workspace {
             .update(cx, |e, cx| e.render_title_ops(window, cx));
         // The window buttons and the space after them, which the bands above and below the
         // controls leave alone (maximized, the buttons reach up to the screen edge).
-        let caption_w = theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8() * 2.;
+        let caption_w = theme::scaled_px(42.) * 3. + theme::s_8();
         div()
             .id("title-row")
             .debug_selector(|| "title-row".to_owned())
@@ -206,7 +206,8 @@ impl Workspace {
             // Without the sidebar's column, what its top row had first: the mark and Settings.
             .when(theme::sidebar_gone(), |d| d.child(Self::window_lead(cx)))
             .child(drag_area("title-start", cx).flex_none().w(theme::s_8()).h_full())
-            .when(fold.workspaces, |d| {
+            // Win11 skin: no workspaces button in the title row.
+            .when(false, |d| {
                 d.child(Self::workspaces_button(cx.entity().downgrade()))
                     .child(drag_area("title-ws-end", cx).flex_none().w(theme::s_4()).h_full())
             })
@@ -229,14 +230,13 @@ impl Workspace {
                     .items_center()
                     .h_full()
                     .child(tabstrip::measure_width(&cells.tail))
-                    // Back to the sidebar, as at the end of the strip's own row.
-                    .child(super::sidebar::tab_layout_button(true))
+                    // Win11 skin: no tab-layout toggle in the title row.
                     .children(ops)
                     .child(crate::explorer::caption_buttons(window))
                     .child(
                         drag_area("title-end", cx)
                             .debug_selector(|| "title-end".to_owned())
-                            .w(theme::s_8())
+                            .w(theme::scaled_px(0.))
                             .h_full(),
                     ),
             )

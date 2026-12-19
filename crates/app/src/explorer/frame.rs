@@ -31,6 +31,7 @@ impl Explorer {
             }
             if let StartClock::Cold(at) = self.metrics.clock {
                 log::info!("cold start: first frame {:.1} ms", ms(at.elapsed()));
+                crate::platform::sys::set_launch_priority(false);
             }
         }
         if self.metrics.first_listing.is_none() {

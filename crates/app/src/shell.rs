@@ -1130,6 +1130,15 @@ pub(crate) trait Shell: Send + Sync + 'static {
         };
         match self.run_path_verb(path, "properties") {
             Err(ShellError::Unsupported) => from_menu.map(|_| ()),
+            // The menu host may still be warming up or retiring: one more go before falling
+            // back to Arke's own window.
+            Err(ShellError::HostGone | ShellError::HostTimeout | ShellError::Host(_)) => {
+                std::thread::sleep(std::time::Duration::from_millis(500));
+                match self.run_path_verb(path, "properties") {
+                    Err(ShellError::Unsupported) => from_menu.map(|_| ()),
+                    other => other,
+                }
+            }
             other => other,
         }
     }

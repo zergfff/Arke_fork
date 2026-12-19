@@ -88,12 +88,13 @@ pub(crate) fn edge_hit(area: WindowControlArea, last: bool, gap: Pixels) -> impl
                 window.refresh();
             }
             if lit {
+                // Win11's close red, square corners like the caption buttons themselves.
                 let color = if last {
-                    crate::theme::danger()
+                    gpui::rgb(0xc42b1c)
                 } else {
                     crate::theme::wash_strong()
                 };
-                window.paint_quad(fill(button, color).corner_radii(crate::theme::r_8()));
+                window.paint_quad(fill(button, color));
             }
             window.insert_window_control_hitbox(area, hitbox);
             // Draw again when the pointer enters or leaves the extra area.

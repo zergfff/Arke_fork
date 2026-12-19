@@ -67,6 +67,7 @@ use arke_ui::{
 mod api;
 mod api_host;
 mod app_windows;
+mod archive_external;
 mod archive_password;
 mod assets;
 mod bench;
@@ -718,6 +719,8 @@ fn app_main(mut args: Args) {
         }
         if let Some(listener) = listener {
             start_resident_service(cx, listener, services, api_queue);
+            // Launch burst: favour the first window's build, normal priority after its first frame.
+            crate::platform::sys::set_launch_priority(true);
             resident::watch(cx);
             if background {
                 resident::enter(cx);

@@ -113,8 +113,9 @@ pub(crate) fn enabled() -> bool {
     ENABLED.load(Ordering::Relaxed)
 }
 
-/// Most threads copying at once. Past this they mostly wait on the drive and on antivirus.
-const MAX_THREADS: usize = 8;
+/// Most threads copying at once: tuned for SSDs (NVMe likes a deeper I/O queue than 8 in
+/// flight; on an HDD this would only add seeking).
+const MAX_THREADS: usize = 16;
 /// Most threads copying at once when an end is on the network: four took 2,000 small files to a
 /// share in 14 s against the engine's 72 to 76 (one at a time: 55), and a server that may be a
 /// small NAS isn't asked for more (measured to the ARM test machine, 12-11).

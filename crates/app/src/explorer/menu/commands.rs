@@ -607,9 +607,28 @@ impl Explorer {
             return;
         }
         let services = self.services.clone();
-        // Opened once the menu or key press that asked for it is done with this window.
-        cx.defer(move |cx| {
-            crate::properties::open(services, targets, cx);
-        });
+        // Win11 skin: Windows' own Properties sheet, as File Explorer opens it. Items in an
+        // archive (and other platforms) keep Arke's window: the shell has no properties for them.
+        let native = cfg!(target_os = "windows") && !targets.iter().any(|(path, _)| in_archive(path));
+        if !native {
+            cx.defer(move |cx| {
+                crate::properties::open(services, targets, cx);
+            });
+            return;
+        }
+        let paths: Vec<PathBuf> = targets.iter().map(|(p, _)| p.clone()).collect();
+        let shell = Arc::clone(&services.shell);
+        cx.spawn(async move |_, cx| {
+            let paths = paths.clone();
+            let shell = Arc::clone(&shell);
+            let shown = cx
+                .background_executor()
+                .spawn(async move { shell.show_properties(&paths, None) })
+                .await;
+            if shown.is_err() {
+                cx.update(|cx| crate::properties::open(services, targets, cx));
+            }
+        })
+        .detach();
     }
 }

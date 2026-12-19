@@ -191,6 +191,17 @@ impl Explorer {
             })
             .when(open, |d| d.bg(theme::wash_strong()))
             .when(!open, |d| d.hover(|s| s.bg(theme::wash())))
+            // Win11 skin: the label beside the icon and chevron.
+            .child(
+                div()
+                    .text_size(theme::fs_14())
+                    .text_color(if open {
+                        theme::text()
+                    } else {
+                        theme::text_subtle()
+                    })
+                    .child(t!("view.options")),
+            )
             .child(chevron)
             // Opens on press, like a menu; the scrim closes it again.
             .on_mouse_down(

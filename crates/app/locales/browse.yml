@@ -249,8 +249,8 @@ filter.placeholder:
   uk: Пошук
 filter.placeholder_in:
   en: "Search %{folder}"
-  zh-TW: "搜尋「%{folder}」"
-  zh-CN: "搜索“%{folder}”"
+  zh-TW: "在 %{folder} 中搜尋"
+  zh-CN: "在 %{folder} 中搜索"
   de: "In %{folder} suchen"
   es: "Buscar en %{folder}"
   pt-BR: "Pesquisar em %{folder}"
@@ -1258,7 +1258,7 @@ filter.conditions_other:
 view.options:
   en: View options
   zh-TW: 檢視選項
-  zh-CN: 视图选项
+  zh-CN: 查看
   de: Anzeigeoptionen
   es: Opciones de vista
   pt-BR: Opções de exibição

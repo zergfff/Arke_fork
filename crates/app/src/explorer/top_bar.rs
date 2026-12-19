@@ -466,7 +466,9 @@ impl Explorer {
                     Some(lead) => Self::title_drag("search-lead", cx).w(lead),
                     None => Self::title_drag("search-lead", cx).flex_1(),
                 })
-                .child(self.render_search(state, width, window, cx))
+                // Win11 skin: the search box lives at the end of the address row, so the title
+                // row doesn't draw its own (tabs in the sidebar would otherwise show two).
+                .child(div().flex_none())
                 .child(Self::title_drag("search-trail", cx).flex_1())
                 .into_any_element(),
         );
@@ -477,7 +479,7 @@ impl Explorer {
         controls.extend(cx.has_global::<AdminAlone>().then(admin_mark));
         // The window buttons and the space after them, which the bands above and below the
         // controls leave alone (maximized, the buttons reach up to the screen edge).
-        let caption_w = theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8();
+        let caption_w = theme::scaled_px(42.) * 3. + theme::s_8();
         let mut bar = div()
             .id("title-row")
             .debug_selector(|| "title-row".to_owned())
@@ -500,7 +502,7 @@ impl Explorer {
                 .w(theme::s_8()),
         )
         .child(super::view::buttons::caption_group(window))
-        .child(Self::title_drag("title-end", cx).w(theme::s_8()))
+        .child(Self::title_drag("title-end", cx).w(theme::scaled_px(0.)))
         .into_any_element()
     }
 
@@ -654,20 +656,20 @@ impl Explorer {
         let this = cx.entity().downgrade();
         // A right click no button of the row takes (Up, the room around it) opens the bar's menu
         // too, so "Edit layout…" is within reach of the whole bar.
-        Self::bar_space(div(), cx)
-            .id("pane-row")
-            .debug_selector(|| "pane-row".to_owned())
-            .a11y(gpui::Role::Toolbar, t!("a11y.toolbar"))
-            .a11y_announce(|| said)
-            // Only while F6 put the keyboard here, so a click leaves it where it was.
-            .when(held, |d| {
-                d.key_context("Toolbar")
-                    .track_focus(&self.toolbar.focus)
-                    .on_key_down(cx.listener(Self::toolbar_key))
-                    .on_click(move |event, window, cx| {
-                        Self::toolbar_press(&this, event, window, cx);
-                    })
-            })
+        // Win11 skin: row 1 = Up + address box + search box, row 2 = command bar.
+        let search_state = self.search_box_state(window, cx);
+        let search_w = theme::scaled_px(236.);
+        self.sync_search_placeholder(search_w, window, cx);
+        let search_field = div()
+            .id("pane-search")
+            .key_context("Explorer")
+            .map(|d| Self::root_actions(d, cx))
+            .flex_none()
+            .w(search_w)
+            .child(self.render_filter_box(search_state, search_w, false, window, cx))
+            .into_any_element();
+        let address_row = div()
+            .id("pane-row-address")
             .flex()
             .flex_none()
             .items_center()
@@ -692,9 +694,38 @@ impl Explorer {
                     .children(path_box.as_ref().map(|slot| measure(&slot.path)))
                     .child(path),
             )
+            .child(search_field);
+        let command_row = div()
+            .id("pane-row-commands")
+            .flex()
+            .flex_none()
+            .items_center()
+            .gap(theme::s_4())
+            .h(theme::h_ctx())
+            .pl(theme::s_8())
+            .pr(theme::s_12())
             .child(info)
             .child(super::view::buttons::vertical_divider())
-            .child(view)
+            .child(view);
+        Self::bar_space(div(), cx)
+            .id("pane-row")
+            .debug_selector(|| "pane-row".to_owned())
+            .a11y(gpui::Role::Toolbar, t!("a11y.toolbar"))
+            .a11y_announce(|| said)
+            // Only while F6 put the keyboard here, so a click leaves it where it was.
+            .when(held, |d| {
+                d.key_context("Toolbar")
+                    .track_focus(&self.toolbar.focus)
+                    .on_key_down(cx.listener(Self::toolbar_key))
+                    .on_click(move |event, window, cx| {
+                        Self::toolbar_press(&this, event, window, cx);
+                    })
+            })
+            .flex()
+            .flex_none()
+            .flex_col()
+            .child(address_row)
+            .child(command_row)
             .into_any_element()
     }
 

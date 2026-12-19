@@ -68,9 +68,18 @@ impl Explorer {
             div()
                 .flex()
                 .flex_none()
-                .items_center()
+                // Win11 skin: the navigation group stays in the address row, not centred between
+                // the two rows.
+                .items_start()
                 .pl(theme::s_8())
-                .children(nav)
+                .child(
+                    div()
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        .h(theme::h_ctx())
+                        .children(nav),
+                )
                 // The row as it is drawn alone, stretched over the rest.
                 .child(div().flex_1().min_w_0().flex().flex_col().child(row))
                 .into_any_element()

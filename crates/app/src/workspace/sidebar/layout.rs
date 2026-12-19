@@ -461,7 +461,7 @@ impl Sidebar {
                             .items_center()
                             .child(section_label(
                                 "tabs-header",
-                                Icon::TabsSide,
+                                super::sections::section_glyph("tabs-header", Icon::TabsSide),
                                 t!("sidebar.tabs"),
                             ))
                             .children(count.map(|n| {

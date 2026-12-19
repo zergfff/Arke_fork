@@ -327,7 +327,7 @@ impl Explorer {
                     action_button(
                         "new-folder",
                         Icon::FolderPlus,
-                        t!("ctx.new_folder"),
+                        "新建",
                         Tone::Normal,
                         compact,
                         cx.listener(|this, _: &ClickEvent, w, cx| {
@@ -368,7 +368,8 @@ impl Explorer {
         // Split panes are half width: the switcher is always folded into the view options button
         // there (the flyout has the same choices), leaving room for Copy to/Move to. Hidden, View
         // options stands in for it too.
-        let switcher = fold.switcher() && !self.pane.split && bar.shows(Item::View);
+        // Win11 skin: one "查看" button with its menu, no segmented view switcher.
+        let switcher = false;
         let mut tools: Vec<AnyElement> = Vec::new();
         if fold.tools_more() {
             tools.push(more_button("row-more", cx).into_any_element());

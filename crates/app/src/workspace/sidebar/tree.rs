@@ -18,7 +18,7 @@ use gpui::{
 use rust_i18n::t;
 
 use super::sections::{section_id, section_rule};
-use super::{FileDropTarget as _, Sidebar, SidebarAction, SidebarEvent, display_name, known_icon};
+use super::{FileDropTarget as _, Sidebar, SidebarAction, SidebarEvent, display_name};
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
 use crate::components::{IconButton, IconButtonSize};
@@ -58,6 +58,8 @@ pub(super) enum TreeIcon {
     Folder,
     /// A place's glyph (a drive, a known folder, a network place), in the muted text color.
     Place(Icon),
+    /// Win11's own shell icon for a known folder (or This PC, the network, the bin).
+    PlaceArt(arke_ui::file_art_shell::PlaceArt),
     /// The folder's own icon from its desktop.ini (#274), in its own colors: a favorite's row
     /// shows it as its tile does (#1162).
     Custom(Arc<gpui::RenderImage>),
@@ -573,6 +575,9 @@ impl Sidebar {
                     TreeIcon::Place(icon) => {
                         crate::assets::place_visual(path, icon, theme::icon(), theme::text_muted())
                     }
+                    TreeIcon::PlaceArt(art) => {
+                        crate::file_icons::place_icon(art, theme::icon())
+                    }
                     TreeIcon::Folder => kind_icon(FileKind::Folder, theme::icon()),
                     TreeIcon::Custom(image) => gpui::img(image)
                         .size(theme::icon())
@@ -1026,13 +1031,14 @@ impl Sidebar {
         cx: &mut Context<Self>,
     ) {
         let (icon, space) = match place.kind {
-            PlaceKind::Drive { remote, space } => {
-                (if remote { Icon::NetDrive } else { Icon::Drive }, space)
-            }
-            PlaceKind::Folder(kf) => (known_icon(kf), None),
-            PlaceKind::Wsl => (Icon::Terminal, None),
-            PlaceKind::Phone => (Icon::Phone, None),
-            PlaceKind::Cloud => (Icon::Cloud, None),
+            PlaceKind::Drive { remote, space } => (
+                TreeIcon::Place(if remote { Icon::NetDrive } else { Icon::Drive }),
+                space,
+            ),
+            PlaceKind::Folder(kf) => (known_tree_icon(kf), None),
+            PlaceKind::Wsl => (TreeIcon::Place(Icon::Terminal), None),
+            PlaceKind::Phone => (TreeIcon::Place(Icon::Phone), None),
+            PlaceKind::Cloud => (TreeIcon::Place(Icon::Cloud), None),
         };
         // Drives get free space on the right and a thin usage bar under the label.
         let space = space.filter(|&(_, total)| total > 0).map(|(free, total)| {
@@ -1051,7 +1057,7 @@ impl Sidebar {
             &place.path,
             label,
             space,
-            TreeIcon::Place(icon),
+            icon,
             0,
             None,
             current,
@@ -1059,6 +1065,21 @@ impl Sidebar {
             out,
             cx,
         );
+    }
+}
+
+/// Win11's own shell icon for a known folder when there is one (all but the plain profile
+/// folder, which keeps the glyph when not drawn as a user).
+pub(super) fn known_tree_icon(kf: KnownFolder) -> TreeIcon {
+    use arke_ui::file_art_shell::PlaceArt;
+    match kf {
+        KnownFolder::Profile => TreeIcon::PlaceArt(PlaceArt::User),
+        KnownFolder::Desktop => TreeIcon::PlaceArt(PlaceArt::Desktop),
+        KnownFolder::Downloads => TreeIcon::PlaceArt(PlaceArt::Download),
+        KnownFolder::Documents => TreeIcon::PlaceArt(PlaceArt::Documents),
+        KnownFolder::Pictures => TreeIcon::PlaceArt(PlaceArt::Pictures),
+        KnownFolder::Music => TreeIcon::PlaceArt(PlaceArt::Music),
+        KnownFolder::Videos => TreeIcon::PlaceArt(PlaceArt::Videos),
     }
 }
 

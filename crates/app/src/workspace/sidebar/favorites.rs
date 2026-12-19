@@ -22,7 +22,7 @@ use crate::explorer::drop_policy::{Role, Target as DropTarget};
 use crate::explorer::enter::into_zip;
 use crate::explorer::{Added, DropPlace, Edges, Look, TakesDrops as _};
 use crate::settings::{PinSlot, SettingsStore, SidebarSection};
-use crate::shell::Place;
+use crate::shell::{Place, PlaceKind};
 use crate::text_input::{InputEvent, TextInput};
 use crate::theme;
 use crate::workspace::pindrop::{self, PinArea, PinDrops as _};
@@ -267,7 +267,7 @@ impl Sidebar {
         // Named and drawn as on a tile: a drive is "Local Disk (C:)" with its icon, not "C:\"
         // with a folder's (#371). Named first, with the places and the names borrowed rather than
         // copied on every frame: drawing the rows needs `cx` to itself.
-        let looks: Vec<(String, Option<Icon>)> = {
+        let looks: Vec<(String, Option<Icon>, Option<TreeIcon>)> = {
             let settings = &SettingsStore::global(cx).read(cx).settings;
             let places = self.places(cx);
             listed
@@ -278,11 +278,14 @@ impl Sidebar {
                         .get(&crate::place_names::key(path))
                         .cloned()
                         .unwrap_or_else(|| favorite_default(&settings.place_names, places, path));
-                    let icon = places
-                        .iter()
-                        .find(|p| p.path == *path)
-                        .map(|p| place_icon(p.kind));
-                    (label, icon)
+                    let kind = places.iter().find(|p| p.path == *path).map(|p| p.kind);
+                    let icon = kind.map(place_icon);
+                    // Win11 skin: a known folder keeps Windows' own shell icon on the row.
+                    let art = match kind {
+                        Some(PlaceKind::Folder(kf)) => Some(super::tree::known_tree_icon(kf)),
+                        _ => None,
+                    };
+                    (label, icon, art)
                 })
                 .collect()
         };
@@ -306,7 +309,7 @@ impl Sidebar {
                 .map(|&file| if file { None } else { found.next().flatten() })
                 .collect()
         };
-        for (ix, (((path, (label, icon)), file), custom)) in
+        for (ix, (((path, (label, icon, art)), file), custom)) in
             listed.iter().zip(looks).zip(files).zip(customs).enumerate()
         {
             let row_at = pinned_rows.len();
@@ -318,7 +321,10 @@ impl Sidebar {
                     path,
                     label.clone(),
                     None,
-                    custom.map_or_else(|| icon.into(), TreeIcon::Custom),
+                    custom.map_or_else(
+                        || art.unwrap_or_else(|| icon.into()),
+                        TreeIcon::Custom,
+                    ),
                     0,
                     None,
                     current,
