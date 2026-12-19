@@ -1,0 +1,6 @@
+/target
+*.pdb
+/dist
+/dist-fast
+
+# local build artifacts
